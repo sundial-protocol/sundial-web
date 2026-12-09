@@ -51,12 +51,6 @@ export default async function sitemap({
         changeFrequency: "weekly",
         priority: 0.7,
       },
-      {
-        url: `${baseUrl}/testnet/faucet`,
-        lastModified: new Date(),
-        changeFrequency: "weekly",
-        priority: 0.6,
-      },
     ];
   }
 
