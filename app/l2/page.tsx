@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LucideArrowRight, Droplets } from "lucide-react";
+import { LucideArrowRight } from "lucide-react";
 import { docsLink } from "@/lib/links";
 import { HeroSection } from "@/components/ui/hero-section";
-import { Flags } from "@/lib/flags";
 import { L2Pillars } from "./l2-pillars";
-import { L2Onboarding } from "./l2-onboarding";
 
 export const metadata: Metadata = {
   title: "Sundial L2 | Sundial Protocol",
@@ -28,19 +26,8 @@ export default function L2Page() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 pt-8">
             <Link
-              href="/testnet/faucet"
-              aria-disabled={Flags.DISABLE_TESTNET}
-              className={`inline-flex items-center justify-center rounded-full h-14 md:px-12 text-black font-bold transition-colors bg-primary ${
-                Flags.DISABLE_TESTNET
-                  ? "opacity-50 pointer-events-none cursor-not-allowed grayscale"
-                  : "hover:bg-primary/70"
-              }`}
-            >
-              <Droplets className="mr-2 h-4 w-4" /> Get Testnet sBTC
-            </Link>
-            <Link
               href={docsLink}
-              className="inline-flex items-center justify-center rounded-full h-14 md:px-12 text-base font-medium transition-colors bg-background/20 hover:bg-foreground/20 border border-foreground"
+              className="inline-flex items-center justify-center rounded-full h-14 px-8 md:px-12 text-black font-bold transition-colors bg-primary hover:bg-primary/70"
             >
               Read the Docs <LucideArrowRight className="ml-2 h-4 w-4" />
             </Link>
@@ -49,7 +36,6 @@ export default function L2Page() {
       </HeroSection>
 
       <L2Pillars />
-      <L2Onboarding />
     </div>
   );
 }
