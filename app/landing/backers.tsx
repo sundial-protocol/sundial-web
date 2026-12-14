@@ -40,10 +40,17 @@ const backers: Backer[] = [
     mono: { src: "/backers/paris-blockchain-week.svg", width: 140, height: 36 },
     className: "h-8 md:h-9",
   },
+  {
+    name: "Hacken",
+    caption: "Audited By",
+    mono: { src: "/backers/hacken.svg", width: 126, height: 13 },
+    className: "h-3.5 md:h-4",
+  },
 ];
 
 // Enough copies that one half of the track is wider than any screen.
-const COPIES = 4;
+// Keep copies x logos at 12: the loop is timed in seconds, so a longer track scrolls faster.
+const COPIES = 3;
 
 const fade = "transition-opacity duration-300";
 
