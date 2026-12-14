@@ -1,44 +1,43 @@
 import Image from "next/image";
 
+type Logo = { src: string; width: number; height: number };
+
 type Backer = {
   name: string;
   caption: string;
-  href: string;
-  src: string;
-  width: number;
-  height: number;
+  // Single-colour black silhouette: greyed out at rest, inverted in dark mode.
+  mono: Logo;
+  // Brand-colour versions shown on hover, for light and dark backgrounds.
+  // Without them the mono logo just comes up to full strength.
+  color?: Logo;
+  colorDark?: Logo;
   // Rendered height, so wordmarks of different shapes look the same size.
   className: string;
 };
 
-// Logos are single-colour black silhouettes in /public/backers. They are shown
-// greyed out (and inverted in dark mode), and come up to full strength on hover.
 const backers: Backer[] = [
   {
     name: "Draper Dragon",
     caption: "Orion Fund",
-    href: "https://www.draperdragon.com",
-    src: "/backers/draper-dragon.png",
-    width: 689,
-    height: 120,
+    mono: { src: "/backers/draper-dragon.png", width: 689, height: 120 },
+    color: { src: "/backers/draper-dragon-color.png", width: 689, height: 120 },
+    colorDark: {
+      src: "/backers/draper-dragon-color-dark.png",
+      width: 689,
+      height: 120,
+    },
     className: "h-6 md:h-7",
   },
   {
     name: "Pointer Capital",
     caption: "Lead Seed Investor",
-    href: "https://www.pointer.capital",
-    src: "/backers/pointer-capital.png",
-    width: 292,
-    height: 54,
+    mono: { src: "/backers/pointer-capital.png", width: 292, height: 54 },
     className: "h-6 md:h-7",
   },
   {
     name: "Paris Blockchain Week",
     caption: "1st Place, Institutional Track 2026",
-    href: "https://www.parisblockchainweek.com",
-    src: "/backers/paris-blockchain-week.svg",
-    width: 140,
-    height: 36,
+    mono: { src: "/backers/paris-blockchain-week.svg", width: 140, height: 36 },
     className: "h-8 md:h-9",
   },
 ];
@@ -46,28 +45,51 @@ const backers: Backer[] = [
 // Enough copies that one half of the track is wider than any screen.
 const COPIES = 4;
 
+const fade = "transition-opacity duration-300";
+
 function BackerLogo({ backer }: { backer: Backer }) {
+  const { name, mono, color, colorDark, className } = backer;
+  const alt = `${name} logo`;
+
   return (
-    <a
-      href={backer.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`${backer.name} (${backer.caption})`}
-      className="group/logo flex shrink-0 flex-col items-center gap-2 px-10 md:px-16"
-    >
-      <span className="flex h-10 items-center">
+    <div className="group/logo flex shrink-0 cursor-default flex-col items-center gap-2 px-10 md:px-16">
+      <span className="relative flex h-10 items-center">
         <Image
-          src={backer.src}
-          alt={`${backer.name} logo`}
-          width={backer.width}
-          height={backer.height}
-          className={`w-auto object-contain opacity-45 transition-opacity duration-300 group-hover/logo:opacity-90 dark:invert ${backer.className}`}
+          src={mono.src}
+          alt={alt}
+          width={mono.width}
+          height={mono.height}
+          className={`w-auto object-contain opacity-45 dark:invert ${fade} ${
+            color ? "group-hover/logo:opacity-0" : "group-hover/logo:opacity-100"
+          } ${className}`}
         />
+        {color && (
+          <Image
+            src={color.src}
+            alt=""
+            aria-hidden
+            width={color.width}
+            height={color.height}
+            className={`absolute left-0 w-auto object-contain opacity-0 group-hover/logo:opacity-100 ${
+              colorDark ? "dark:hidden" : ""
+            } ${fade} ${className}`}
+          />
+        )}
+        {colorDark && (
+          <Image
+            src={colorDark.src}
+            alt=""
+            aria-hidden
+            width={colorDark.width}
+            height={colorDark.height}
+            className={`absolute left-0 hidden w-auto object-contain opacity-0 group-hover/logo:opacity-100 dark:block ${fade} ${className}`}
+          />
+        )}
       </span>
       <span className="whitespace-nowrap text-[11px] uppercase tracking-widest text-foreground/40 transition-colors group-hover/logo:text-foreground/70">
         {backer.caption}
       </span>
-    </a>
+    </div>
   );
 }
 
