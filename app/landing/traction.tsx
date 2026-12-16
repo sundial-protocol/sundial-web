@@ -10,8 +10,8 @@ type Stat = {
 const stats: Stat[] = [
   {
     icon: Radio,
-    value: "Testnet Live",
-    label: "L2 Testnet & Yield Dashboard live on testnet",
+    value: "Testnet Complete",
+    label: "L2 and Yield Dashboard run end to end on public testnet",
   },
   {
     icon: Users,
@@ -27,7 +27,7 @@ const stats: Stat[] = [
   {
     icon: ShieldCheck,
     value: "3",
-    label: "Independent audits completed on the live testnet",
+    label: "Independent audits completed",
   },
 ];
 

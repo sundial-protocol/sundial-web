@@ -1,5 +1,4 @@
 allowBuilds:
-  '@reown/appkit': true
   bufferutil: true
   canvas: true
   chacha-native: true

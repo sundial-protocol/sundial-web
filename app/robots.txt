@@ -4,7 +4,6 @@ Allow: /
 # Allow all main content areas
 Allow: /news/
 Allow: /company/
-Allow: /dashboard/
 Allow: /docs/
 Allow: /resources/roadmap/
 
