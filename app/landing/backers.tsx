@@ -35,6 +35,18 @@ const backers: Backer[] = [
     className: "h-6 md:h-7",
   },
   {
+    name: "Check Point",
+    caption: "Powered By",
+    mono: { src: "/backers/checkpoint.svg", width: 205, height: 44 },
+    color: { src: "/backers/checkpoint-color.svg", width: 205, height: 44 },
+    colorDark: {
+      src: "/backers/checkpoint-color-dark.svg",
+      width: 205,
+      height: 44,
+    },
+    className: "h-8 md:h-9",
+  },
+  {
     name: "Paris Blockchain Week",
     caption: "1st Place, Institutional Track 2026",
     mono: { src: "/backers/paris-blockchain-week.svg", width: 140, height: 36 },
@@ -49,8 +61,10 @@ const backers: Backer[] = [
 ];
 
 // Enough copies that one half of the track is wider than any screen.
-// Keep copies x logos at 12: the loop is timed in seconds, so a longer track scrolls faster.
+// Enough copies that one half of the track is wider than any screen.
 const COPIES = 3;
+// The loop time grows with the number of logos, so adding one doesn't speed it up.
+const SECONDS_PER_LOGO = 5;
 
 const fade = "transition-opacity duration-300";
 
@@ -117,7 +131,10 @@ export function Backers() {
             "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
         }}
       >
-        <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+        <div
+          className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+          style={{ animationDuration: `${half.length * SECONDS_PER_LOGO}s` }}
+        >
           {[0, 1].map((copy) => (
             <div
               key={copy}
