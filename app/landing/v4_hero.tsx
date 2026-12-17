@@ -1,7 +1,6 @@
 import { HeroSection } from "@/components/ui/hero-section";
 import Link from "next/link";
 import { LucideArrowRight } from "lucide-react";
-import FeaturedPartner from "@/components/reusable-sections/featured-partner";
 import { SmallPlanet, ImagePlanet } from "./orbit-planets";
 import { BitcoinLogo } from "@/components/ui/bitcoin-logo";
 // import Image from "next/image";
@@ -219,9 +218,6 @@ export default function Hero() {
             </svg>
           </div>
         </div>
-      </div>
-      <div className="absolute right-8 py-8 hidden lg:block">
-        <FeaturedPartner />
       </div>
     </HeroSection>
   );
