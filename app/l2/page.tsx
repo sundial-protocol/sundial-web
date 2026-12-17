@@ -26,7 +26,7 @@ export default function L2Page() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 pt-8">
             <Link
-              href={docsLink}
+              href={docsLink + "/l2/overview"}
               className="inline-flex items-center justify-center rounded-full h-14 px-8 md:px-12 text-black font-bold transition-colors bg-primary hover:bg-primary/70"
             >
               Read the Docs <LucideArrowRight className="ml-2 h-4 w-4" />
