@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Lock, Coins, MailIcon } from "lucide-react";
 import { BitcoinSymbol } from "@/components/ui/bitcoin-logo";
 import { Section } from "@/components/ui/section";
-import { Flags } from "@/lib/flags";
 import SunbeamBackground from "@/components/ui/sunbeam/sunbeam-bg";
 
 const highlights = [
@@ -61,50 +59,32 @@ export default function DawnTestnet() {
             <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" />
-                {Flags.DISABLE_DASHBOARD ? "Upcoming" : "New"} Release
+                Upcoming Release
               </div>
               <div className="mt-6 space-y-4">
                 <p className="text-sm font-semibold uppercase tracking-[0.3em] text-foreground/60">
-                  Bitcoin Yield Testnet
+                  Bitcoin Yield Marketplace
                 </p>
                 <h2 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
                   Dawn Marketplace
                 </h2>
                 <p className="mx-auto max-w-xl text-base text-foreground/80 md:text-xl lg:mx-0">
-                  Explore Sundial&apos;s newly released testnet and see how
-                  Bitcoin-native yield can feel when the full flow stays rooted
-                  in Bitcoin infrastructure.
+                  Bitcoin-native yield where the full flow, from deposit to
+                  rewards, stays rooted in Bitcoin infrastructure.
                 </p>
               </div>
 
               <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:items-center lg:justify-start">
-                <Link
-                  href="/dashboard"
-                  className={`inline-flex h-12 items-center justify-center rounded-full bg-foreground px-8 text-base font-medium text-background text-center whitespace-nowrap transition-colors${
-                    Flags.DISABLE_DASHBOARD
-                      ? " opacity-50 pointer-events-none cursor-not-allowed grayscale"
-                      : " hover:bg-foreground/80"
-                  }`}
-                  aria-disabled={Flags.DISABLE_DASHBOARD}
+                <span
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-foreground px-8 text-base font-medium text-background text-center whitespace-nowrap opacity-50 cursor-not-allowed grayscale"
+                  aria-disabled="true"
                 >
-                  {Flags.DISABLE_DASHBOARD ? "Coming Soon" : "Testnet"}
-                </Link>
+                  Coming Soon
+                </span>
                 <p className="text-sm text-foreground/60">
-                  Live preview of the Bitcoin yield experience
+                  Launch details will be announced soon
                 </p>
               </div>
-
-              {!Flags.DISABLE_TESTNET ? (
-                <p className="mt-4 text-sm text-foreground/70">
-                  Need testnet BTC on the L2?{" "}
-                  <Link
-                    href="/testnet/faucet"
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    Use the faucet.
-                  </Link>
-                </p>
-              ) : null}
             </div>
 
             <div className="grid max-w-[520px] gap-3 mt-8 justify-self-center lg:mt-20 lg:justify-self-end">

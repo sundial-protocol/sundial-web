@@ -14,7 +14,18 @@ if (key) {
     defaults: "2025-05-24",
     person_profiles: "identified_only",
     disable_session_recording: true,
+    // Autocapture records the href and text of whatever is clicked, and
+    // dead-click capture records the same element details. Page views are
+    // all the site needs.
+    autocapture: false,
+    capture_dead_clicks: false,
     // Runs inside init(), before the first automatic $pageview.
-    loaded: (ph) => ph.register({ product: "website" }),
+    loaded: (ph) => {
+      // Start every visit anonymous. The testnet dashboard (removed) identified
+      // visitors by a wallet ID starting with "w_", and PostHog keeps that ID
+      // across reloads, so drop it for anyone who still has one.
+      if (ph.get_distinct_id().startsWith("w_")) ph.reset();
+      ph.register({ product: "website" });
+    },
   });
 }
