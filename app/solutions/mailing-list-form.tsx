@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Section } from "@/components/ui/section";
-import { Mail } from "lucide-react";
 
 const LISTS = [
   { id: 1, label: "General Sundial Announcements" },
@@ -80,33 +79,24 @@ export default function MailingListForm() {
   }
 
   return (
-    <Section className="w-full max-w-6xl mx-auto py-16 lg:pl-24">
+    <Section className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6">
       <div
         id="mailing-list-form"
-        className="relative overflow-hidden rounded-[18px] border border-white/10 bg-white/5 px-6 py-8 md:rounded-[28px] md:px-10 md:py-10"
+        className="rounded-lg border border-foreground/20 bg-secondary px-5 py-8 md:px-10 md:py-10"
       >
-        <div className="absolute inset-0 pointer-events-none" />
-
-        <div className="relative max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
-              <Mail className="h-4 w-4 text-primary" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight">
-                Stay Updated
-              </h2>
-              <p className="text-sm text-foreground/60">
-                Subscribe to Sundial mailing lists
-              </p>
-            </div>
+        <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-12">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight">Stay Updated</h2>
+            <p className="mt-2 text-base text-foreground/80">
+              Subscribe to Sundial mailing lists
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label
-                  className="text-sm font-medium text-foreground/80"
+                  className="text-base font-medium"
                   htmlFor="ml-name"
                 >
                   Name
@@ -117,15 +107,15 @@ export default function MailingListForm() {
                   placeholder="Satoshi Nakamoto"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-background/60 px-3 py-2 text-sm placeholder:text-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="h-12 w-full rounded-md border border-foreground/50 bg-background px-3 text-base placeholder:text-foreground/60 focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div className="space-y-1.5">
                 <label
-                  className="text-sm font-medium text-foreground/80"
+                  className="text-base font-medium"
                   htmlFor="ml-email"
                 >
-                  Email <span className="text-primary">*</span>
+                  Email <span aria-hidden="true">*</span>
                 </label>
                 <input
                   id="ml-email"
@@ -134,49 +124,56 @@ export default function MailingListForm() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-background/60 px-3 py-2 text-sm placeholder:text-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="h-12 w-full rounded-md border border-foreground/50 bg-background px-3 text-base placeholder:text-foreground/60 focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-foreground/80">
-                  Lists <span className="text-primary">*</span>
+                <p id="ml-lists" className="text-base font-medium">
+                  Lists <span aria-hidden="true">*</span>
                 </p>
                 <button
                   type="button"
                   onClick={toggleAll}
-                  className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+                  className="min-h-11 rounded-md px-2 text-base font-medium underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {allSelected ? "Deselect all" : "Subscribe to all"}
                 </button>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div
+                role="group"
+                aria-labelledby="ml-lists"
+                className="grid gap-3 sm:grid-cols-2"
+              >
                 {LISTS.map((list) => {
                   const checked = selectedLists.includes(list.id);
                   return (
                     <button
                       key={list.id}
                       type="button"
+                      role="checkbox"
+                      aria-checked={checked}
                       onClick={() => toggleList(list.id)}
-                      className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
+                      className={`flex min-h-12 items-center gap-3 rounded-md border bg-background px-4 py-3 text-left text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         checked
-                          ? "border-primary/50 bg-primary/10 text-foreground"
-                          : "border-white/10 bg-secondary/60 text-foreground/70 hover:border-white/20 hover:bg-secondary/80"
+                          ? "border-foreground font-semibold shadow-[inset_0_0_0_1px_hsl(var(--foreground))]"
+                          : "border-foreground/50 hover:border-foreground"
                       }`}
                     >
                       <span
-                        className={`h-4 w-4 shrink-0 rounded border flex items-center justify-center transition-colors ${
+                        aria-hidden="true"
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
                           checked
-                            ? "border-primary bg-primary"
-                            : "border-white/30"
+                            ? "border-foreground bg-primary"
+                            : "border-foreground/50"
                         }`}
                       >
                         {checked && (
                           <svg
-                            className="h-2.5 w-2.5 text-background"
+                            className="h-3.5 w-3.5 text-black"
                             viewBox="0 0 10 10"
                             fill="none"
                           >
@@ -199,8 +196,11 @@ export default function MailingListForm() {
 
             {message && (
               <p
-                className={`text-sm ${
-                  status === "success" ? "text-green-400" : "text-red-400"
+                role={status === "error" ? "alert" : "status"}
+                className={`rounded-md border-2 bg-background px-4 py-3 text-base font-medium ${
+                  status === "success"
+                    ? "border-green-700 text-green-800 dark:border-green-400 dark:text-green-300"
+                    : "border-red-700 text-red-800 dark:border-red-400 dark:text-red-300"
                 }`}
               >
                 {message}
@@ -212,7 +212,7 @@ export default function MailingListForm() {
               disabled={
                 status === "loading" || !email || selectedLists.length === 0
               }
-              className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-8 text-sm font-medium text-background transition-colors hover:bg-foreground/80 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-foreground px-8 text-base font-medium text-background transition-colors hover:bg-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === "loading" ? "Subscribing…" : "Subscribe"}
             </button>
