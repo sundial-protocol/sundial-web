@@ -1,18 +1,21 @@
 interface SocialIconProps {
   href: string;
-  alt: string;
+  label: string;
   src: string;
 }
 
-export function SocialIcon({ href, alt, src }: SocialIconProps) {
+// The icon files are black; the footer is always dark, so they are inverted.
+export function SocialIcon({ href, label, src }: SocialIconProps) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="transition-colors invert-[30%] hover:invert-0 dark:hover:invert"
+      aria-label={label}
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full opacity-80 transition hover:bg-foreground/10 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <img src={src} alt={alt} className="w-5 h-5" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG */}
+      <img src={src} alt="" className="h-5 w-5 invert" />
     </a>
   );
 }
