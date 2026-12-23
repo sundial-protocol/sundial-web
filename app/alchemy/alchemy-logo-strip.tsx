@@ -1,62 +1,56 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
-type AlchemyLogoStripProps = {
-  className?: string;
-};
+const linkClasses =
+  "inline-flex h-14 items-center rounded-lg px-2 opacity-90 transition-opacity hover:opacity-100";
 
 export default function AlchemyLogoStrip({
-  className = "",
-}: AlchemyLogoStripProps) {
-  const logos = [
-    {
-      name: "Sundial",
-      src: "/sundial-text-logo.png",
-      href: "/solutions",
-      width: 136,
-      height: 32,
-      imageClassName: "max-h-8 hover:brightness-125 hover:saturate-150",
-    },
-    {
-      name: "Charms",
-      src: "/alchemy/Charms Glow Logo.png",
-      href: "https://charms.dev",
-      width: 176,
-      height: 42,
-      imageClassName: "max-h-10 sm:max-h-11 brightness-75 hover:brightness-125",
-      external: true,
-    },
-  ];
-
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <div
-      className={`rounded-xl border border-foreground/15 bg-background/85 backdrop-blur-sm px-5 py-4 ${className}`}
+      className={cn(
+        "flex flex-wrap items-center justify-center gap-x-12 gap-y-4 rounded-2xl border bg-background/90 px-6 py-6 backdrop-blur-sm",
+        className,
+      )}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground/60 mb-3 text-center">
-        Built By
+      <p className="w-full text-center font-semibold text-foreground/80 sm:w-auto">
+        Built by
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 md:gap-14">
-        {logos.map((logo) => (
-          <div key={logo.name} className="flex items-center">
-            <Link
-              href={logo.href}
-              target={logo.external ? "_blank" : undefined}
-              rel={logo.external ? "noopener noreferrer" : undefined}
-              className="inline-flex h-14 items-center rounded-lg px-1 sm:px-2 transition-all hover:scale-110"
-            >
-              <Image
-                src={logo.src}
-                alt={`${logo.name} logo`}
-                width={logo.width}
-                height={logo.height}
-                className={`h-auto w-auto object-contain ${logo.imageClassName}`}
-              />
-            </Link>
-          </div>
-        ))}
-      </div>
+      <Link href="/solutions" className={linkClasses}>
+        <Image
+          src="/sundial-text-logo.png"
+          alt="Sundial"
+          width={170}
+          height={40}
+          className="h-9 w-auto object-contain"
+        />
+      </Link>
+      <Link
+        href="https://charms.dev"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={linkClasses}
+      >
+        {/* The glow version only works on dark backgrounds. */}
+        <Image
+          src="/alchemy/logo-charms.png"
+          alt="Charms"
+          width={156}
+          height={40}
+          className="h-10 w-auto object-contain dark:hidden"
+        />
+        <Image
+          src="/alchemy/Charms Glow Logo.png"
+          alt="Charms"
+          width={204}
+          height={56}
+          className="hidden h-14 w-auto object-contain dark:block"
+        />
+      </Link>
     </div>
   );
 }

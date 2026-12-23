@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useTheme } from "next-themes";
 import InteractiveGradientBg from "@/components/ui/interactive-gradient-bg";
+import AlchemyWordmark from "../alchemy-wordmark";
 import { C } from "./constants";
 import { fmtTokens, fmtUsd, fmt2, fmtPct, ratioToPct } from "./format";
 import { VaultGauge } from "./vault-gauge";
 
 export function VisualizerContent() {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const [price, setPrice] = useState(100000);
   const [vault, setVault] = useState(10);
   const [iceOut, setIceOut] = useState(200000);
@@ -81,12 +79,14 @@ export function VisualizerContent() {
   const lede: React.CSSProperties = { color: C.muted, fontSize: 15 };
 
   const sliderCSS = `
-    input[type="range"].viz-slider{width:100%;-webkit-appearance:none;appearance:none;height:6px;background:${C.bgDeep};border-radius:3px;outline:none;border:1px solid ${C.cardEdge}}
-    input[type="range"].viz-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;background:${C.charms};border-radius:50%;cursor:pointer;border:2px solid ${C.bg};box-shadow:0 0 0 2px ${C.charms}}
+    input[type="range"].viz-slider{width:100%;-webkit-appearance:none;appearance:none;height:44px;margin:-19px 0;background:transparent;cursor:pointer;touch-action:pan-y}
+    input[type="range"].viz-slider::-webkit-slider-runnable-track{height:8px;background:${C.bgDeep};border-radius:4px;border:1px solid ${C.cardEdge}}
+    input[type="range"].viz-slider::-moz-range-track{height:6px;background:${C.bgDeep};border-radius:4px;border:1px solid ${C.cardEdge}}
+    input[type="range"].viz-slider:focus-visible{outline:2px solid ${C.charms};outline-offset:-8px;border-radius:8px}
+    input[type="range"].viz-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;background:${C.charms};border-radius:50%;cursor:pointer;border:2px solid ${C.bg};box-shadow:0 0 0 2px ${C.charms}}
     input[type="range"].viz-slider::-moz-range-thumb{width:18px;height:18px;background:${C.charms};border-radius:50%;cursor:pointer;border:2px solid ${C.bg}}
     @media(max-width:639px){
       .viz-sec{padding:18px!important}
-      .viz-header-img{height:120px!important}
       .viz-h2{font-size:20px!important}
       .viz-eqn-num{font-size:16px!important}
       .viz-eq-grid{grid-template-columns:1fr!important}
@@ -111,23 +111,10 @@ export function VisualizerContent() {
         <style>{sliderCSS}</style>
 
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: 50 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              marginBottom: 12,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={isDark ? "/alchemy/v2-gold.png" : "/alchemy/v2-normal.png"}
-              alt="Alchemy"
-              className="viz-header-img"
-              style={{ height: 180, width: "auto" }}
-            />
-          </div>
-        </div>
+        <h1 className="mx-auto mb-10 max-w-xl">
+          <AlchemyWordmark />
+          <span className="sr-only"> visualizer</span>
+        </h1>
 
         {/*<CharmsDiagram />*/}
 
@@ -376,6 +363,8 @@ export function VisualizerContent() {
                   <input
                     type="range"
                     className="viz-slider"
+                    aria-label={s.label}
+                    aria-valuetext={s.val}
                     min={s.min}
                     max={s.max}
                     step={s.step}

@@ -7,9 +7,9 @@ const precedents = [
   {
     id: "strc",
     color: "border-orange-500/40 bg-background/90 backdrop-blur-sm",
-    accentColor: "text-orange-400",
+    accentColor: "text-orange-800 dark:text-orange-400",
     badgeColor:
-      "border-orange-500/30 bg-background/80 text-orange-400 backdrop-blur-sm",
+      "border-orange-500/30 bg-background/80 text-orange-800 dark:text-orange-400 backdrop-blur-sm",
     label: "Public Equity Markets",
     name: "Strategy STRC",
     tagline: "BTC-backed senior preferred shares",
@@ -30,9 +30,9 @@ const precedents = [
   {
     id: "pendle",
     color: "border-sky-500/40 bg-background/90 backdrop-blur-sm",
-    accentColor: "text-sky-400",
+    accentColor: "text-sky-800 dark:text-sky-400",
     badgeColor:
-      "border-sky-500/30 bg-background/80 text-sky-400 backdrop-blur-sm",
+      "border-sky-500/30 bg-background/80 text-sky-800 dark:text-sky-400 backdrop-blur-sm",
     label: "DeFi Yield Infrastructure",
     name: "Pendle Finance",
     tagline: "Entirely new markets emerge around financial primitives",
@@ -142,11 +142,11 @@ const comparison = [
 export default function MarketPrecedentPage() {
   return (
     <InteractiveGradientBackground>
-      <div className="container mx-auto pt-36 pb-24 px-4 max-w-4xl">
+      <div className="container mx-auto pt-10 pb-24 px-4 max-w-4xl">
         <div className="mb-4">
           <Link
             href="/alchemy"
-            className="inline-flex items-center gap-1.5 text-xs text-foreground/70 hover:text-foreground transition-colors mb-6"
+            className="inline-flex items-center gap-1.5 min-h-11 text-sm text-foreground/80 hover:text-foreground transition-colors mb-4"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Alchemy
@@ -155,7 +155,7 @@ export default function MarketPrecedentPage() {
 
         {/* Hero */}
         <div className="mb-14">
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-sky-400 mb-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-sky-800 dark:text-sky-400 mb-5">
             <TrendingUp className="h-4 w-4" />
             The Demand Exists
           </div>
@@ -207,7 +207,7 @@ export default function MarketPrecedentPage() {
                 {p.body.map((para, i) => (
                   <p
                     key={i}
-                    className="text-sm text-foreground/85 leading-relaxed"
+                    className="text-base text-foreground/90 leading-relaxed"
                   >
                     {para}
                   </p>
@@ -218,7 +218,7 @@ export default function MarketPrecedentPage() {
                 <p className="text-xs font-semibold uppercase tracking-widest text-foreground/60 mb-1">
                   Relevance to Alchemy
                 </p>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-base text-foreground/90 leading-relaxed">
                   {p.relevance}
                 </p>
               </div>
@@ -291,13 +291,13 @@ export default function MarketPrecedentPage() {
             Why Alchemy Is Different
           </h2>
           <div className="space-y-3 mb-6">
-            <p className="text-sm text-foreground/90 leading-relaxed">
+            <p className="text-base text-foreground/90 leading-relaxed">
               Every precedent above proved something important about what
               investors want. But each one is either off-chain, on the wrong
               chain, not BTC-backed, or requires bridging and wrapping to
               participate.
             </p>
-            <p className="text-sm text-foreground/90 leading-relaxed">
+            <p className="text-base text-foreground/90 leading-relaxed">
               Alchemy combines all the right properties in one system: a
               transparent BTC reserve, a senior/junior split that markets
               understand, native composability for wallets and DEXs, and

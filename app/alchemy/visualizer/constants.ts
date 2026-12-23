@@ -10,7 +10,7 @@ export const C = {
   white: "#FFFFFF",
   text: "#E6EEF7",
   muted: "#A8B5C8",
-  dim: "#6B7A92",
+  dim: "#8C9AB0",
   healthy: "#5BD08A",
   buffer: "#F0C75A",
   locked: "#F0974A",
