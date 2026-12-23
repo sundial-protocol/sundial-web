@@ -47,11 +47,29 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+      },
+      // Text needs more contrast than fills do, so `text-primary` resolves to a
+      // dark amber in light mode while `bg-primary` and `border-primary` keep
+      // the brand yellow. `text-primary-foreground` is text on a yellow fill.
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-text) / <alpha-value>)",
+          foreground: "hsl(var(--on-primary) / <alpha-value>)",
+        },
+        // The fixed grey fails on cards in both themes; follow the muted token.
+        gray: {
+          500: "hsl(var(--muted-foreground) / <alpha-value>)",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xs: "calc(var(--radius) - 6px)",
       },
       typography: {
         DEFAULT: {
@@ -121,10 +139,10 @@ const config = {
               color: "hsl(var(--foreground))",
             },
             a: {
-              color: "hsl(var(--primary))",
+              color: "hsl(var(--primary-text))",
               textDecoration: "underline",
               "&:hover": {
-                color: "hsl(var(--primary))",
+                color: "hsl(var(--primary-text))",
                 opacity: "0.8",
               },
             },

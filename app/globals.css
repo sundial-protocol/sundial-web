@@ -10,28 +10,38 @@
     --card-foreground: 222.2 84% 4.9%;
     --primary: 42 100% 52.2%; /* #FFb70b */
     --primary-foreground: 210 40% 98%;
+    /* Text and icons only: the brand yellow is 1.8:1 on white, this amber is
+       5.4:1 on white, 5.0:1 on the secondary card and 4.5:1 on a sunbeam. */
+    --primary-text: 36 100% 30%;
+    --on-primary: 222.2 47.4% 11.2%; /* Text on a solid yellow fill */
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215 20% 38%;
     --accent: 210 40% 94%; /* Soft blue-gray */
     --accent-foreground: 222.2 47.4% 11.2%; /* Dark text for contrast */
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 24 100% 50%;
+    --ring: 36 100% 30%;
+    --radius: 0.625rem;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 222.2 47.4% 9%;
     --card-foreground: 210 40% 98%;
     --primary: 42 100% 52.2%;
     --primary-foreground: 222.2 47.4% 11.2%;
+    --primary-text: 42 100% 52.2%;
+    --popover: 222.2 47.4% 11.2%;
+    --popover-foreground: 210 40% 98%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted-foreground: 215 20.2% 70%;
     --accent: 9 33.3% 38.8%;
     --accent-foreground: 33 93.2% 24%;
     /* --accent: 315 30.4% 43.9%; PINK
@@ -41,7 +51,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 24 100% 50%;
+    --ring: 42 100% 52.2%;
   }
 }
 
@@ -51,6 +61,37 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Near-black overlays look the same in both themes, so accent text on them
+     stays bright yellow in light mode too (e.g. the news highlight tiles). */
+  .bg-black,
+  .bg-black\/60,
+  .bg-black\/70,
+  .bg-black\/80,
+  .bg-black\/90 {
+    --primary-text: 42 100% 52.2%;
+    --ring: 42 100% 52.2%;
+  }
+
+  h2 {
+    text-wrap: balance;
+  }
+  h1,
+  h3,
+  h4,
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--on-primary));
   }
 }
 
@@ -86,8 +127,14 @@ h6 {
   font-family: var(--font-galano);
 }
 
+/* Hidden visually but still reachable from the keyboard; the label shows it. */
 #theme-toggle {
-  visibility: hidden;
+  opacity: 0;
+}
+
+#theme-toggle:focus-visible + label {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
 }
 
 #theme-toggle + label {
@@ -146,5 +193,24 @@ h6 {
   50% {
     transform: translateY(2%);
     animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+/* Visitors who ask for less motion get the finished state straight away:
+   loops stop, reveals and hovers happen at once. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn-effect-shine::after {
+    display: none;
   }
 }
