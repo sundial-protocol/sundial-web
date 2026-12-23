@@ -1,5 +1,9 @@
-import { ExternalLink, ArrowLeft } from "lucide-react";
+"use client";
+
+import { useId, useState } from "react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 export type TeamMemberType = {
   name: string;
@@ -9,63 +13,90 @@ export type TeamMemberType = {
   description?: string;
   bio?: string;
   needsInversion?: boolean;
-  /** If set, clicking this card switches to the named team instead of showing member detail */
+  /** Set on entries that only point at the other team, not at a person */
   teamLink?: string;
 };
 
+export function ProfileLink({ name, link }: { name: string; link: string }) {
+  const site = link.includes("linkedin.com") ? "LinkedIn" : "X";
+  return (
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${site} profile: ${name} (opens in a new tab)`}
+      className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-sm font-medium underline decoration-primary decoration-2 underline-offset-4 hover:text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0"
+    >
+      {site} profile
+      <ArrowUpRight aria-hidden className="h-4 w-4" />
+    </a>
+  );
+}
+
+/**
+ * Bios are always open from `sm` up. On phones they start closed, so the whole
+ * team fits in a short scroll, and open in place.
+ */
 export function TeamMember({
   name,
   role,
   image,
   link,
   description,
-  needsInversion,
-  teamLink,
+  bio,
 }: TeamMemberType) {
-  return (
-    <div className="flex flex-col items-center text-center p-6 bg-primary-foreground/20 backdrop-blur-sm rounded-xs shadow-sm hover:shadow-primary/60 transition-shadow btn-effect-shine h-80 justify-between">
-      <div className="flex flex-col items-center">
-        {teamLink && !image ? (
-          <div className="w-36 h-36 rounded-full mb-4 flex items-center justify-center bg-primary/10 border-2 border-primary/20">
-            <ArrowLeft className="w-12 h-12 text-primary" />
-          </div>
-        ) : (
-          <Image
-            src={image}
-            alt={name}
-            height={100}
-            width={100}
-            className={`w-36 h-36 rounded-full mb-4 object-cover ${
-              needsInversion ? "dark:invert dark:brightness-50" : ""
-            }`}
-          />
-        )}
-        <h2 className="text-2xl font-bold text-primary mb-2">
-          {link ? (
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {name} <ExternalLink className="ml-1 h-4 w-4 flex-shrink-0" />
-            </a>
-          ) : (
-            name
-          )}
-        </h2>
-      </div>
+  const [open, setOpen] = useState(false);
+  const bioId = useId();
 
-      <div className="flex flex-col items-center space-y-2 flex-grow justify-center">
-        <p className="font-medium">{role}</p>
-        {description && (
-          <p className="text-gray-500 text-sm text-center line-clamp-3">
-            {description}
+  return (
+    <li className="flex gap-5 sm:gap-6">
+      <Image
+        src={image}
+        alt={name}
+        height={128}
+        width={128}
+        className="h-20 w-20 shrink-0 rounded-full object-cover sm:h-28 sm:w-28"
+      />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-xl font-bold leading-tight sm:text-2xl sm:leading-tight">
+          {name}
+        </h3>
+        <p className="mt-1 font-medium">{role}</p>
+        {description && <p className="text-foreground/75">{description}</p>}
+        {bio && (
+          <p
+            id={bioId}
+            className={cn(
+              "mt-3 leading-relaxed text-foreground/80 sm:block",
+              !open && "hidden",
+            )}
+          >
+            {bio}
           </p>
         )}
+        <div className="mt-1 flex flex-wrap items-center gap-x-5 sm:mt-3">
+          {bio && (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={bioId}
+              onClick={() => setOpen(!open)}
+              className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+            >
+              {open ? "Close bio" : "Read bio"}
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  "h-4 w-4 motion-safe:transition-transform",
+                  open && "rotate-180",
+                )}
+              />
+            </button>
+          )}
+          {link && <ProfileLink name={name} link={link} />}
+        </div>
       </div>
-    </div>
+    </li>
   );
 }
 
