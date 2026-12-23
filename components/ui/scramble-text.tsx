@@ -28,6 +28,11 @@ const ScrambleText = forwardRef<ScrambleTextRef, ScrambleTextProps>(
       const span = spanRef.current;
       if (!span) return;
 
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        span.innerText = newText;
+        return;
+      }
+
       if (intervalRef.current !== null) {
         clearInterval(intervalRef.current);
       }

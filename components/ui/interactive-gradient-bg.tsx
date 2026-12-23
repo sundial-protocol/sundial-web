@@ -91,6 +91,7 @@ export default function InteractiveGradientBackground({
   // Mouse-tracking animation loop
   useEffect(() => {
     if (noInteractive) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const move = () => {
       curX.current += (tgX.current - curX.current) / 80;
