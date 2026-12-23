@@ -1,63 +1,85 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { Section } from "@/components/ui/section";
+import { useEffect, useRef, useState } from "react";
 import { pdfjs, Document, Page } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import "react-pdf/dist/Page/AnnotationLayer.css";
-import NavDrawer from "./audit/nav-drawer";
+import { ReportError, ReportLoading } from "./audit-report-status";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+pdfjs.GlobalWorkerOptions.workerSrc = "/resources/pdf.worker.min.mjs";
 
-export default function AuditReportViewer() {
-  const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [pageWidth, setPageWidth] = useState(500);
+const MAX_PAGE_WIDTH = 860;
+
+/** Draws a page only while it is near the screen, and holds its space
+ * otherwise, so 32 canvases aren't all kept in memory. */
+function LazyPage({
+  pageNumber,
+  width,
+}: {
+  pageNumber: number;
+  width: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
-    const update = () => {
-      if (containerRef.current) {
-        setPageWidth(Math.min(containerRef.current.clientWidth, 500));
-      }
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    if (containerRef.current) observer.observe(containerRef.current);
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setNear(entry.isIntersecting),
+      { rootMargin: "1200px 0px" },
+    );
+    observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
 
-  const scrollToPage = (pageNumber: number) => {
-    const pageElement = pageRefs.current[pageNumber - 1];
-    if (pageElement) {
-      pageElement.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  return (
+    <div
+      ref={ref}
+      id={`page-${pageNumber}`}
+      className="aspect-[595/842] w-full scroll-mt-28 overflow-hidden border bg-white shadow-sm"
+    >
+      {near && (
+        <Page
+          pageNumber={pageNumber}
+          width={width}
+          devicePixelRatio={Math.min(window.devicePixelRatio, 2)}
+          loading=""
+        />
+      )}
+    </div>
+  );
+}
+
+export default function AuditReportViewer({ file }: { file: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [pageCount, setPageCount] = useState(0);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(Math.min(entry.contentRect.width, MAX_PAGE_WIDTH)),
+    );
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <Section>
-      <NavDrawer scrollCallback={scrollToPage} />
-      <div
-        ref={containerRef}
-        className="flex flex-col items-center justify-center w-full"
+    <div ref={containerRef}>
+      <Document
+        file={file}
+        loading={<ReportLoading />}
+        error={<ReportError file={file} />}
+        onLoadSuccess={({ numPages }) => setPageCount(numPages)}
+        externalLinkTarget="_blank"
+        externalLinkRel="noopener noreferrer"
+        className="space-y-6"
       >
-        <Document
-          file="/hacken-audit-report.pdf"
-          loading="Loading document..."
-          className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center justify-center"
-        >
-          {Array.from({ length: 32 }, (_, i) => (
-            <div
-              key={i + 1}
-              ref={(el) => {
-                pageRefs.current[i] = el;
-              }}
-              className="mb-8"
-            >
-              <Page pageNumber={i + 1} width={pageWidth} />
-            </div>
+        {width > 0 &&
+          Array.from({ length: pageCount }, (_, i) => (
+            <LazyPage key={i} pageNumber={i + 1} width={width} />
           ))}
-        </Document>
-      </div>
-    </Section>
+      </Document>
+    </div>
   );
 }

@@ -11,7 +11,9 @@ import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import GithubSlugger from "github-slugger";
 import "katex/dist/katex.min.css";
+import ContentsNav, { type ContentsEntry } from "../contents-nav";
 import Mermaid from "./mermaid";
+import styles from "./whitepaper.module.css";
 
 const WHITEPAPER_FILE = path.join(
   process.cwd(),
@@ -24,13 +26,11 @@ export const metadata: Metadata = {
     "Sundial Protocol: Architecture, Ledger Rules, and Implementation. The specification of Sundial's optimistic rollup for UTXO-based networks.",
 };
 
-type TocEntry = { depth: number; text: string; id: string };
-
 // Mirrors rehype-slug: every heading is slugged in document order (so duplicate
 // counters line up), but only parts and chapters go in the sidebar.
-function extractToc(markdown: string): TocEntry[] {
+function extractToc(markdown: string): ContentsEntry[] {
   const slugger = new GithubSlugger();
-  const toc: TocEntry[] = [];
+  const toc: ContentsEntry[] = [];
   let inFence = false;
   for (const line of markdown.split("\n")) {
     if (line.startsWith("```")) {
@@ -43,7 +43,7 @@ function extractToc(markdown: string): TocEntry[] {
     const depth = match[1].length;
     const text = match[2];
     const id = slugger.slug(text);
-    if (depth <= 2) toc.push({ depth, text, id });
+    if (depth <= 2) toc.push({ id, text, isPart: depth === 1 });
   }
   // Drop the document title; the page renders it at the top.
   return toc.slice(1);
@@ -54,43 +54,30 @@ export default async function Whitepaper() {
   const toc = extractToc(markdown);
 
   return (
-    <div className="container py-12">
-      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-        <aside className="hidden lg:block">
-          <nav className="sticky top-32 max-h-[calc(100vh-10rem)] overflow-y-auto pr-2 text-sm">
-            <Link
-              href="/resources"
-              className="mb-4 inline-flex items-center text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              Back to Resources
-            </Link>
-            <p className="mb-2 font-bold">Contents</p>
-            <ol className="space-y-1">
-              {toc.map((entry) => (
-                <li
-                  key={entry.id}
-                  className={
-                    entry.depth === 1 ? "pt-3 font-semibold" : "pl-3"
-                  }
-                >
-                  <a
-                    href={`#${entry.id}`}
-                    className="text-muted-foreground hover:text-primary"
-                  >
-                    {entry.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </aside>
+    <div className="container px-4 pb-24 pt-10 md:px-8">
+      <Link
+        href="/resources"
+        className="mb-6 inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground lg:hidden"
+      >
+        <ArrowLeft className="mr-1 h-4 w-4" aria-hidden />
+        Back to Resources
+      </Link>
+      <div className="flex flex-col lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
+        <ContentsNav entries={toc} />
 
-        <article className="prose max-w-4xl prose-headings:scroll-mt-32 [&_[id]]:scroll-mt-32 prose-table:text-sm prose-th:align-top prose-td:align-top [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden">
+        <article className={`prose ${styles.article}`}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm, remarkMath]}
             rehypePlugins={[rehypeRaw, rehypeSlug, rehypeKatex]}
             components={{
+              // The page has one h1, the title. The four parts are level-one
+              // headings in the source, so they render as styled h2s.
+              h1: ({ node, ...props }) =>
+                node?.position?.start.line === 1 ? (
+                  <h1 {...props} />
+                ) : (
+                  <h2 {...props} data-part />
+                ),
               pre: ({ children, node, ...props }) => {
                 const code = node?.children[0];
                 const className =
@@ -114,7 +101,7 @@ export default async function Whitepaper() {
                 );
               },
               table: ({ node: _node, ...props }) => (
-                <div className="overflow-x-auto">
+                <div className={styles.scrollBox} tabIndex={0}>
                   <table {...props} />
                 </div>
               ),
@@ -136,9 +123,12 @@ export default async function Whitepaper() {
           </ReactMarkdown>
 
           <hr />
-          <p className="flex items-center text-sm text-muted-foreground">
-            <FileText className="mr-2 h-4 w-4" />
-            Looking for the earlier Midgard-based specification?&nbsp;
+          <p className="text-sm">
+            <FileText
+              className="mr-2 inline h-4 w-4 align-text-bottom"
+              aria-hidden
+            />
+            Looking for the earlier Midgard-based specification?{" "}
             <a href="/sundial.pdf" target="_blank" rel="noopener noreferrer">
               Download the previous whitepaper (PDF)
             </a>
