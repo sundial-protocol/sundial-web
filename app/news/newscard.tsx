@@ -1,38 +1,60 @@
 import Link from "next/link";
-import Image from "next/image";
+import { cn } from "@/lib/utils";
+import NewsImage from "./news-image";
+import { formatNewsDate } from "./news-utils";
 
 interface NewsCardProps {
   title: string;
-  description: string;
   date: string;
   link: string;
   image: string;
-  content: string;
+  description?: string;
+  content?: string;
+  /** "card" stacks image over text; "row" is a compact line with a thumbnail. */
+  layout?: "card" | "row";
+  sizes?: string;
 }
 
-const NewsCard: React.FC<NewsCardProps> = ({ title, date, link, image }) => {
-  const imageClass = image.startsWith("/news/!")
-    ? "object-contain"
-    : "object-cover";
+const NewsCard: React.FC<NewsCardProps> = ({
+  title,
+  date,
+  link,
+  image,
+  layout = "card",
+  sizes = "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw",
+}) => {
+  const row = layout === "row";
 
   return (
-    <Link href={link} rel="noopener noreferrer">
-      <div className="border rounded-lg shadow-md overflow-hidden bg-background flex flex-col h-full">
-        <div className="relative h-48 w-full overflow-hidden bg-gray-700/60">
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-            className={`${imageClass} transition-transform duration-300 hover:scale-[1.15]`}
-          />
-        </div>
-        <div className="p-4 flex flex-col flex-1 justify-between">
-          <h3 className="text-lg font-bold text-primary">{title}</h3>
-          <div className="text-sm text-foreground text-right">
-            {new Date(date).toLocaleDateString()}
-          </div>
-        </div>
+    <Link
+      href={link}
+      className={cn(
+        "group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background",
+        row ? "flex items-start gap-4 sm:gap-5" : "block",
+      )}
+    >
+      <NewsImage
+        src={image}
+        sizes={row ? "160px" : sizes}
+        className={row ? "w-28 shrink-0 sm:w-40" : "mb-4"}
+      />
+      <div className="min-w-0">
+        <h3
+          className={cn(
+            "font-bold text-foreground decoration-primary decoration-2 underline-offset-4 group-hover:underline",
+            row
+              ? "text-base leading-snug sm:text-lg sm:leading-snug"
+              : "text-lg leading-snug md:text-xl md:leading-snug",
+          )}
+        >
+          {title}
+        </h3>
+        <time
+          dateTime={date}
+          className="mt-1.5 block text-sm text-muted-foreground"
+        >
+          {formatNewsDate(date)}
+        </time>
       </div>
     </Link>
   );
