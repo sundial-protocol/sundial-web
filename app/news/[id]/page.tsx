@@ -1,11 +1,15 @@
-import { Section } from "@/components/ui/section";
-import { getNews } from "@/hooks/get-news";
-import Image from "next/image";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { getNews, NewsArticle } from "@/hooks/get-news";
+import { cn } from "@/lib/utils";
+import NewsImage from "../news-image";
+import {
+  ArticleHeading,
+  articleHeadings,
+  formatNewsDate,
+  prepareArticle,
+} from "../news-utils";
+import ArticleBody from "./article-body";
 
 export async function generateMetadata({
   params,
@@ -35,6 +39,71 @@ export async function generateMetadata({
   };
 }
 
+function AllNewsLink() {
+  return (
+    <Link
+      href="/news"
+      className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-sm px-1 font-medium text-foreground/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <ArrowLeft aria-hidden className="h-4 w-4" />
+      All news
+    </Link>
+  );
+}
+
+function SectionLinks({ headings }: { headings: ArticleHeading[] }) {
+  return (
+    <ul className="space-y-1 lg:space-y-0">
+      {headings.map((heading) => (
+        <li key={heading.id}>
+          <a
+            href={`#${heading.id}`}
+            className="flex min-h-11 items-center py-1.5 text-base leading-snug text-foreground/80 decoration-primary decoration-2 underline-offset-4 hover:text-foreground hover:underline lg:min-h-0"
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StoryLink({
+  story,
+  direction,
+}: {
+  story: NewsArticle;
+  direction: "newer" | "older";
+}) {
+  const newer = direction === "newer";
+  const Arrow = newer ? ArrowLeft : ArrowRight;
+
+  return (
+    <Link
+      href={`/news/${story.id}`}
+      rel={newer ? "next" : "prev"}
+      className={cn(
+        "group block rounded-sm border-t-2 border-foreground/15 py-5 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        !newer && "sm:col-start-2 sm:text-right",
+      )}
+    >
+      <span
+        className={cn(
+          "flex items-center gap-2 text-base text-muted-foreground",
+          !newer && "sm:justify-end",
+        )}
+      >
+        {newer && <Arrow aria-hidden className="h-4 w-4" />}
+        {newer ? "Newer story" : "Older story"}
+        {!newer && <Arrow aria-hidden className="h-4 w-4" />}
+      </span>
+      <span className="mt-2 block text-balance font-galano text-lg font-bold leading-snug decoration-primary decoration-2 underline-offset-4 group-hover:underline">
+        {story.title}
+      </span>
+    </Link>
+  );
+}
+
 export default async function NewsPage({
   params,
 }: {
@@ -42,105 +111,112 @@ export default async function NewsPage({
 }) {
   const { id } = await params;
   const news = await getNews();
-  const article = news.find((item) => item.id === id);
   const currentIndex = news.findIndex((item) => item.id === id);
+  const article = news[currentIndex];
 
-  // Get previous and next articles
-  const previousArticle = currentIndex > 0 ? news[currentIndex - 1] : null;
-  const nextArticle =
-    currentIndex < news.length - 1 ? news[currentIndex + 1] : null;
+  if (!article) {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-20 md:px-8">
+        <AllNewsLink />
+        <h1 className="mt-4 text-4xl font-bold">Article Not Found</h1>
+      </div>
+    );
+  }
+
+  // The list runs newest first.
+  const newer = news[currentIndex - 1];
+  const older = news[currentIndex + 1];
+
+  const { body, caption } = prepareArticle(
+    article.content,
+    article.title,
+    article.image,
+  );
+  const headings = articleHeadings(body);
+  const showSections = headings.length >= 3;
 
   return (
-    <Section>
-      {article ? (
-        <div className="max-w-2xl mx-auto py-6">
-          <h1 className="text-6xl font-bold m-4">{article.title}</h1>
-          <p className="text-sm text-gray-500 m-4">
-            {new Date(article.date).toLocaleDateString()}
-          </p>
-          <div>
-            <div className="prose prose-lg max-w-none">
-              <Image
-                src={article.image}
-                alt={article.title}
-                className="w-full h-auto rounded-lg mb-6"
-                width={1000}
-                height={1000}
-              />
-              {article.content ? (
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={[rehypeRaw]}
-                  components={{
-                    img: (props) => {
-                      const { src = "", alt = "" } = props as {
-                        src?: string;
-                        alt?: string;
-                      };
-                      return (
-                        <Image
-                          src={src}
-                          alt={alt}
-                          width={600}
-                          height={400}
-                          className="rounded-lg my-4 w-full h-auto"
-                        />
-                      );
-                    },
-                  }}
-                >
-                  {article.content}
-                </ReactMarkdown>
-              ) : (
-                <p className="text-gray-500 italic">
-                  Detailed content coming soon...
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Navigation buttons */}
-          <div className="flex justify-between items-center mt-12 pt-8 border-t border-border">
-            {previousArticle ? (
-              <Link
-                href={`/news/${previousArticle.id}`}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors group"
-              >
-                <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                <div className="text-left">
-                  <p className="text-xs text-muted-foreground">Previous</p>
-                  <p className="text-sm font-medium truncate max-w-48">
-                    {previousArticle.title}
-                  </p>
-                </div>
-              </Link>
-            ) : (
-              <div /> // Empty div to maintain flex layout
-            )}
-
-            {nextArticle ? (
-              <Link
-                href={`/news/${nextArticle.id}`}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors group"
-              >
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Next</p>
-                  <p className="text-sm font-medium truncate max-w-48">
-                    {nextArticle.title}
-                  </p>
-                </div>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            ) : (
-              <div /> // Empty div to maintain flex layout
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-3xl font-bold mb-4">Article Not Found</h1>
-        </div>
+    <article
+      className={cn(
+        "mx-auto px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-16",
+        showSections ? "max-w-3xl lg:max-w-[66rem]" : "max-w-3xl",
       )}
-    </Section>
+    >
+      <header>
+        <AllNewsLink />
+        <h1 className="mt-4 max-w-[52rem] text-balance text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl sm:leading-[1.12] md:text-5xl md:leading-[1.1]">
+          {article.title}
+        </h1>
+        <time
+          dateTime={article.date}
+          className="mt-4 block text-base text-foreground/75 md:text-lg"
+        >
+          {formatNewsDate(article.date)}
+        </time>
+      </header>
+
+      <figure className="mt-8 md:mt-10">
+        <NewsImage
+          src={article.image}
+          alt={caption ?? article.title}
+          sizes="(min-width: 1056px) 992px, 100vw"
+          priority
+        />
+        {caption && (
+          <figcaption className="mt-3 text-base text-muted-foreground">
+            {caption}
+          </figcaption>
+        )}
+      </figure>
+
+      <div
+        className={cn(
+          "mt-10 md:mt-12",
+          showSections &&
+            "lg:grid lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-16",
+        )}
+      >
+        {showSections && (
+          <details className="group mb-10 border-y lg:hidden">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between font-medium [&::-webkit-details-marker]:hidden">
+              On this page
+              <span
+                aria-hidden
+                className="text-xl transition-transform group-open:rotate-45 motion-reduce:transition-none"
+              >
+                +
+              </span>
+            </summary>
+            <nav aria-label="On this page" className="pb-4">
+              <SectionLinks headings={headings} />
+            </nav>
+          </details>
+        )}
+
+        <div className="min-w-0">
+          <ArticleBody>{body}</ArticleBody>
+        </div>
+
+        {showSections && (
+          <nav
+            aria-labelledby="on-this-page"
+            className="hidden lg:sticky lg:top-32 lg:block lg:self-start lg:border-l-2 lg:border-primary lg:pl-6"
+          >
+            <p id="on-this-page" className="mb-2 font-bold">
+              On this page
+            </p>
+            <SectionLinks headings={headings} />
+          </nav>
+        )}
+      </div>
+
+      <nav
+        aria-label="More news"
+        className="mt-16 grid gap-x-10 gap-y-4 sm:grid-cols-2 md:mt-20"
+      >
+        {newer && <StoryLink story={newer} direction="newer" />}
+        {older && <StoryLink story={older} direction="older" />}
+      </nav>
+    </article>
   );
 }

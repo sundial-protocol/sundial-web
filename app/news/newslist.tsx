@@ -7,19 +7,18 @@ interface NewsListProps {
 
 const NewsList: React.FC<NewsListProps> = ({ news }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+    <ul className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
       {news.map((item) => (
-        <NewsCard
-          key={item.id}
-          title={item.title}
-          date={item.date}
-          image={item.image}
-          link={`/news/${item.id}`}
-          description={item.title}
-          content={item.content}
-        />
+        <li key={item.id}>
+          <NewsCard
+            title={item.title}
+            date={item.date}
+            image={item.image}
+            link={`/news/${item.id}`}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 
