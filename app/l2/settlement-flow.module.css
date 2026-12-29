@@ -1,0 +1,21 @@
+/* The dial's shadow sweeps the maturity period from commitment to settlement. */
+.shadow {
+  transform-box: view-box;
+  transform-origin: 660px 512px;
+  transform: rotate(28deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shadow {
+    animation: sweep 16s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(-72deg);
+  }
+  to {
+    transform: rotate(72deg);
+  }
+}
