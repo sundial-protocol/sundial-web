@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { Gauge, Lock, Coins, Network } from "lucide-react";
-import { Section } from "@/components/ui/section";
-import SunbeamBackground, {
-  sunbeamGradient,
-} from "@/components/ui/sunbeam/sunbeam-bg";
+import { LucideArrowRight } from "lucide-react";
+import { BridgeArt, LayerTwoArt, LockerArt, TokenArt } from "./pillar-art";
 
 type Pillar = {
-  icon: React.ComponentType<{ className?: string }>;
+  art: React.ComponentType;
   eyebrow: string;
   title: string;
   description: string;
@@ -15,7 +12,7 @@ type Pillar = {
 
 const pillars: Pillar[] = [
   {
-    icon: Gauge,
+    art: LayerTwoArt,
     eyebrow: "Sundial-built from the ground up",
     title: "Bitcoin Layer-2",
     description:
@@ -23,7 +20,7 @@ const pillars: Pillar[] = [
     href: "/l2",
   },
   {
-    icon: Lock,
+    art: LockerArt,
     eyebrow: "Sundial-built, non-custodial",
     title: "Bitcoin Locker",
     description:
@@ -31,7 +28,7 @@ const pillars: Pillar[] = [
     href: "/solutions",
   },
   {
-    icon: Coins,
+    art: TokenArt,
     eyebrow: "Sundial-built eUTXO asset engine",
     title: "Tokenization Platform",
     description:
@@ -39,7 +36,7 @@ const pillars: Pillar[] = [
     href: "/solutions",
   },
   {
-    icon: Network,
+    art: BridgeArt,
     eyebrow: "Sundial-built bridging engine",
     title: "UTXO Bridging",
     description:
@@ -50,58 +47,47 @@ const pillars: Pillar[] = [
 
 export function CoreTechnology() {
   return (
-    <SunbeamBackground
-      beams={[
-        {
-          styles: {
-            top: "0px",
-            height: "600px",
-            background: sunbeamGradient("to bottom left"),
-            clipPath: "polygon(-90% 100%, 100% 0%, 100% 66%)",
-          },
-        },
-      ]}
-    >
-      <Section className="flex flex-col items-center justify-center pt-24">
-        <div className="container px-4 md:px-6 z-10 space-y-2 text-center max-w-3xl mx-auto">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-primary">
-            The Solution
-          </p>
-          <h2 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
-            Sundial's Core Technology
-          </h2>
-          <p className="text-foreground/90 md:text-xl">
-            No dependencies on external L2s, bridges, or custodians.
-          </p>
-        </div>
-        <div className="container px-4 md:px-6 z-10 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-12">
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <Link
-                key={pillar.title}
-                href={pillar.href}
-                className="group relative flex flex-col justify-center p-8 bg-secondary/90 rounded-sm shadow-sm overflow-hidden transition-colors hover:bg-secondary"
-              >
-                <Icon
-                  className="absolute -bottom-10 -right-10 m-auto opacity-30 text-gray-500 h-[150px] w-[150px] pointer-events-none select-none"
+    <section className="relative isolate overflow-hidden">
+      {/* One sunbeam from the top right, clear of the heading on the left. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 -z-10 hidden h-[44rem] md:block bg-[linear-gradient(to_bottom_left,#ffb70b,transparent_75%)] opacity-40 [clip-path:polygon(96%_0,100%_0,100%_38%,80%_100%,30%_100%)]"
+      />
+      <div className="container px-4 py-16 md:px-6 md:py-28">
+        <p className="font-galano text-lg font-medium text-primary">
+          The solution
+        </p>
+        <h2 className="mt-3 max-w-[48rem] text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+          Sundial&apos;s Core Technology
+        </h2>
+        <p className="mt-5 max-w-[34rem] text-lg text-foreground/80 md:text-xl">
+          No dependencies on external L2s, bridges, or custodians.
+        </p>
+        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-foreground/15 md:mt-16 md:grid-cols-2">
+          {pillars.map(({ art: Art, eyebrow, title, description, href }) => (
+            <Link
+              key={title}
+              href={href}
+              className="group flex flex-col overflow-hidden bg-secondary p-6 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground sm:p-8 lg:p-10"
+            >
+              <div className="w-full max-w-[30rem]">
+                <Art />
+              </div>
+              <h3 className="mt-6 text-2xl font-bold md:text-3xl">
+                {title}
+                <LucideArrowRight
+                  className="mb-1 ml-3 inline h-6 w-6 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
-                <Icon className="text-gray-500 h-12 w-12 pb-4 relative z-10" />
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary relative z-10">
-                  {pillar.eyebrow}
-                </p>
-                <h3 className="text-2xl font-bold relative z-10 mt-1 group-hover:text-primary transition-colors">
-                  {pillar.title}
-                </h3>
-                <p className="text-gray-500 relative z-10 mt-2">
-                  {pillar.description}
-                </p>
-              </Link>
-            );
-          })}
+              </h3>
+              <p className="mt-1 font-medium text-foreground/75">{eyebrow}</p>
+              <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-foreground/80">
+                {description}
+              </p>
+            </Link>
+          ))}
         </div>
-      </Section>
-    </SunbeamBackground>
+      </div>
+    </section>
   );
 }

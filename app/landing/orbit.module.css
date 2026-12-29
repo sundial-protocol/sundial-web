@@ -1,0 +1,169 @@
+/*
+ * The hero's solar system: a Bitcoin sun with planets on tilted orbits.
+ *
+ * Everything moves with transform and opacity only, so the browser animates it
+ * off the main thread and React never re-renders. An ellipse is two sine waves
+ * a quarter turn apart: .moveX swings left and right, .moveY swings up and down
+ * and shrinks the planet at the far side. Each planet is drawn twice, once
+ * below the sun and once above it, and .half shows the right one.
+ *
+ * Sizes are in cqw, so the whole scene scales with its column.
+ */
+.scene {
+  --ratio: 0.36;
+  --tilt: -9deg;
+  --sun: 23cqw;
+  container-type: inline-size;
+  position: relative;
+}
+
+.system {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--tilt));
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--a) * 2cqw);
+  height: calc(var(--a) * 2cqw * var(--ratio));
+  translate: -50% -50%;
+}
+
+.ring {
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.ringBack {
+  clip-path: inset(0 0 50% 0);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.65) 50%);
+}
+
+.ringFront {
+  clip-path: inset(50% 0 0 0);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.65) 50%, black);
+}
+
+.half,
+.moveX,
+.moveY {
+  position: absolute;
+  inset: 0;
+}
+
+.half {
+  animation: front var(--t) linear infinite;
+  animation-delay: calc(var(--t) * -1 * var(--phase));
+}
+
+.halfBack {
+  animation-name: back;
+}
+
+.moveX {
+  animation: swingX calc(var(--t) / 2) cubic-bezier(0.364, 0, 0.636, 1) infinite
+    alternate;
+  animation-delay: calc(var(--t) * -1 * var(--phase));
+}
+
+.moveY {
+  display: grid;
+  place-items: center;
+  animation: swingY calc(var(--t) / 2) cubic-bezier(0.364, 0, 0.636, 1) infinite
+    alternate;
+  animation-delay: calc(var(--t) * -1 * (var(--phase) + 0.25));
+}
+
+.body {
+  width: calc(var(--size) * 1cqw);
+  height: calc(var(--size) * 1cqw);
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+/* Keeps the Sundial logo upright on the tilted orbit. */
+.upright {
+  transform: rotate(calc(-1 * var(--tilt)));
+}
+
+/* Turns with the planet, so its bright side always faces the sun. */
+.lit {
+  animation: turn var(--t) linear infinite;
+  animation-delay: calc(var(--t) * -1 * var(--phase));
+}
+
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sun);
+  height: var(--sun);
+  translate: -50% -50%;
+}
+
+@media (min-width: 1024px) {
+  .scene {
+    --ratio: 0.3;
+    --tilt: -12deg;
+    --sun: 20cqw;
+  }
+}
+
+/* Paused, not removed: every planet holds its starting place. */
+@media (prefers-reduced-motion: reduce) {
+  .half,
+  .moveX,
+  .moveY,
+  .lit {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes swingX {
+  from {
+    transform: translateX(50%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes swingY {
+  from {
+    transform: translateY(-50%) scale(0.6);
+  }
+  to {
+    transform: translateY(50%) scale(1);
+  }
+}
+
+@keyframes front {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes back {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  50.01%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

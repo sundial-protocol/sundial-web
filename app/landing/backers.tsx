@@ -61,26 +61,31 @@ const backers: Backer[] = [
 ];
 
 // Enough copies that one half of the track is wider than any screen.
-// Enough copies that one half of the track is wider than any screen.
 const COPIES = 3;
 // The loop time grows with the number of logos, so adding one doesn't speed it up.
 const SECONDS_PER_LOGO = 5;
 
 const fade = "transition-opacity duration-300";
 
-function BackerLogo({ backer }: { backer: Backer }) {
+function BackerLogo({
+  backer,
+  className: wrapperClassName = "",
+}: {
+  backer: Backer;
+  className?: string;
+}) {
   const { name, mono, color, colorDark, className } = backer;
   const alt = `${name} logo`;
 
   return (
-    <div className="group/logo flex shrink-0 cursor-default flex-col items-center gap-2 px-10 md:px-16">
+    <div className={`group/logo flex shrink-0 cursor-default flex-col items-center gap-2 px-8 md:px-14 ${wrapperClassName}`}>
       <span className="relative flex h-10 items-center">
         <Image
           src={mono.src}
           alt={alt}
           width={mono.width}
           height={mono.height}
-          className={`w-auto object-contain opacity-45 dark:invert ${fade} ${
+          className={`w-auto object-contain opacity-60 dark:invert ${fade} ${
             color ? "group-hover/logo:opacity-0" : "group-hover/logo:opacity-100"
           } ${className}`}
         />
@@ -107,7 +112,7 @@ function BackerLogo({ backer }: { backer: Backer }) {
           />
         )}
       </span>
-      <span className="whitespace-nowrap text-[11px] uppercase tracking-widest text-foreground/40 transition-colors group-hover/logo:text-foreground/70">
+      <span className="whitespace-nowrap text-[13px] text-foreground/70 transition-colors group-hover/logo:text-foreground">
         {backer.caption}
       </span>
     </div>
@@ -118,9 +123,9 @@ export function Backers() {
   const half = Array.from({ length: COPIES }, () => backers).flat();
 
   return (
-    <section aria-label="Backers and recognition" className="pt-16">
-      <p className="mb-6 text-center text-xs font-semibold uppercase tracking-widest text-foreground/50">
-        Backed &amp; Recognized By
+    <section aria-label="Backers and recognition" className="pb-7 pt-6 md:pb-10 md:pt-8">
+      <p className="mb-4 text-center text-sm font-medium text-foreground/80 md:mb-6">
+        Backed &amp; recognized by
       </p>
       <div
         className="group relative overflow-hidden"
@@ -132,17 +137,26 @@ export function Backers() {
         }}
       >
         <div
-          className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+          className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none motion-reduce:justify-center"
           style={{ animationDuration: `${half.length * SECONDS_PER_LOGO}s` }}
         >
           {[0, 1].map((copy) => (
             <div
               key={copy}
-              className="flex"
+              className={
+                copy === 1
+                  ? "flex motion-reduce:hidden"
+                  : "flex motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-6"
+              }
               aria-hidden={copy === 1 ? true : undefined}
             >
               {half.map((backer, i) => (
-                <BackerLogo key={`${backer.name}-${i}`} backer={backer} />
+                <BackerLogo
+                  key={`${backer.name}-${i}`}
+                  backer={backer}
+                  // Standing still, one of each is enough.
+                  className={i >= backers.length ? "motion-reduce:hidden" : ""}
+                />
               ))}
             </div>
           ))}
