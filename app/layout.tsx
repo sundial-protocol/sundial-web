@@ -9,13 +9,13 @@ import CustomThemeProvider from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import type { Viewport } from "next";
 import { ToastProvider } from "@/components/ui/toast";
+import { ThemeColor } from "@/components/ui/theme-color";
 
-// for mobile
+// Pinch zoom stays available: no maximumScale or userScalable here.
 export const viewport: Viewport = {
-  themeColor: "white",
-  width: "device-width", // Matches the viewport width to the device's screen width
-  initialScale: 1, // Sets the initial zoom level to 100%
-  maximumScale: 1, // Prevents user from zooming out
+  themeColor: "#ffffff", // Light is the default theme; <ThemeColor /> updates it.
+  width: "device-width",
+  initialScale: 1,
 };
 
 const roboto = Roboto({
@@ -51,22 +51,24 @@ const title = "Sundial: Institutional Grade Bitcoin Infrastructure";
 const description =
   "Sundial is the first Layer-2 to natively unlock and put trillions of dollars of Bitcoin to work through smart contracts and yield generation.";
 
+const shareImage = {
+  url: "/social/sundial-share.png",
+  width: 1200,
+  height: 630,
+  alt: title,
+};
+
 export const metadata: Metadata = {
   title,
   description,
+  // "./" resolves against metadataBase to each page's own address.
+  alternates: { canonical: "./" },
   openGraph: {
     title,
     description,
     url: `https://${process.env.NEXT_PUBLIC_SITE_URL}/`,
     siteName: "Sundial",
-    images: [
-      {
-        url: "/SocialDefaultLogo.png",
-        width: 600,
-        height: 600,
-        alt: "Sundial Protocol",
-      },
-    ],
+    images: [shareImage],
     locale: "en_US",
     type: "website",
   },
@@ -77,14 +79,7 @@ export const metadata: Metadata = {
     title,
     creator: "@sundialprotocol",
     description,
-    images: [
-      {
-        url: "/SocialDefaultLogo.png",
-        width: 1200,
-        height: 630,
-        alt: "Sundial Protocol",
-      },
-    ],
+    images: [shareImage],
   },
 };
 
@@ -95,12 +90,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="canonical" href="https://sundialprotocol.com"></link>
-      </head>
       <body className={cn(roboto.variable, galanoGrotesque.variable)}>
         <CustomThemeProvider>
+          <ThemeColor />
           <ToastProvider>
             <Navbar />
             <main className="pt-24">{children}</main>

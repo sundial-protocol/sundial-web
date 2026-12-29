@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { cn } from "@/lib/utils";
 
 // Simple Modal Component with Portal and CSS Override
 export default function Modal({
@@ -18,6 +19,44 @@ export default function Modal({
   className?: string;
 }) {
   const [mounted, setMounted] = useState(false);
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Escape closes, Tab stays inside, and focus returns to what opened it.
+  useEffect(() => {
+    if (!mounted || !isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const items = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+      );
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panelRef.current)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      opener?.focus();
+    };
+  }, [mounted, isOpen]);
 
   useEffect(() => {
     setMounted(true);
@@ -55,17 +94,35 @@ export default function Modal({
   if (!mounted || !isOpen) return null;
 
   const modalContent = (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9998] p-4">
+    <div
+      className="fixed inset-0 z-[9998] flex items-center justify-center bg-[hsl(222_84%_5%/0.7)] p-4 backdrop-blur-sm animate-in fade-in"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
-        className={`bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto relative z-[9999] ${className}`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={cn(
+          "relative z-[9999] max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border bg-card text-card-foreground shadow-2xl focus:outline-none",
+          className,
+        )}
       >
-        <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            <X className="h-4 w-4" />
+        <div className="flex items-center justify-between gap-4 border-b py-3 pl-6 pr-3">
+          <h2 id={titleId} className="text-lg font-semibold">
+            {title}
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <X />
           </Button>
         </div>
-        <div className="p-4 relative z-[10000]">{children}</div>
+        <div className="relative z-[10000] p-6">{children}</div>
       </div>
     </div>
   );
