@@ -20,7 +20,7 @@ const pillars = [
     icon: Layers,
     title: "eUTXO Architecture",
     colorClasses: "border-sky-500/30 bg-sky-500/25",
-    accentClass: "text-sky-400",
+    accentClass: "text-sky-800 dark:text-sky-400",
     body: "Charms builds directly on the extended UTXO (eUTXO) model. Each transaction output can carry multiple assets and arbitrary programmable data. Charms are entries in an app → data mapping attached to a UTXO - you can have as many charms per output as you need, and they travel with Bitcoin-level ownership guarantees.",
   },
   {
@@ -28,7 +28,7 @@ const pillars = [
     icon: GitBranch,
     title: "Bitcoin Metaprotocols",
     colorClasses: "border-orange-500/30 bg-orange-500/25",
-    accentClass: "text-orange-400",
+    accentClass: "text-orange-800 dark:text-orange-400",
     body: 'Inspired by Ordinals and Runes, Charms creates fully native digital assets using client-side validation. Every Charms transaction contains a "spell" encoded in an OP_RETURN output. Spells are client-side validated - nodes choose to interpret or ignore them, and double-spending is still prevented by Bitcoin itself.',
   },
   {
@@ -36,7 +36,7 @@ const pillars = [
     icon: Zap,
     title: "zkVM Technology",
     colorClasses: "border-purple-500/30 bg-purple-500/25",
-    accentClass: "text-purple-400",
+    accentClass: "text-purple-800 dark:text-purple-400",
     body: "Charms app contracts are Rust functions compiled to a zero-knowledge virtual machine. Each spell carries a Groth16 ZK proof attesting to its correctness - that the app contract logic was satisfied. The proof is compact and verifiable by anyone, including on-chain validators on UTXO ledgers, without re-executing the logic.",
   },
 ];
@@ -48,7 +48,7 @@ const stack = [
     detail:
       "Sundial's Hacken-audited BTC lockers hold the shared vault BTC. Bitcoin's UTXO model provides base-layer security; no custodian, no bridge trust assumption.",
     icon: Box,
-    color: "text-orange-400",
+    color: "text-orange-800 dark:text-orange-400",
   },
   {
     layer: "Charms Protocol",
@@ -56,7 +56,7 @@ const stack = [
     detail:
       "FIRE and ICE app contracts written in Rust define minting, burning, and redemption rules. Each spell carries a Groth16 proof that reserve constraints were satisfied before state changes occur.",
     icon: Cpu,
-    color: "text-purple-400",
+    color: "text-purple-800 dark:text-purple-400",
   },
   {
     layer: "Charms Validators",
@@ -64,7 +64,7 @@ const stack = [
     detail:
       "Smart-contract validators deployed on any UTXO ledger verify ZK proofs trustlessly via the Groth16 validator. A main routing contract delegates to versioned validators, with beacon tokens for on-chain discoverability.",
     icon: Shield,
-    color: "text-sky-400",
+    color: "text-sky-800 dark:text-sky-400",
   },
   {
     layer: "Native Ledger Tokens",
@@ -72,7 +72,7 @@ const stack = [
     detail:
       "FIRE and ICE live as native tokens on the UTXO ledger, making them compatible with every wallet, DEX, and application on that ledger without bridging or wrapping.",
     icon: Layers,
-    color: "text-green-400",
+    color: "text-green-800 dark:text-green-400",
   },
 ];
 
@@ -82,39 +82,39 @@ const alchemySteps = [
     title: "FIRE and ICE as Charms Tokens",
     body: "FIRE (BTC+) and ICE (BTC\u2212) are implemented as Charms tokens, derived from Bitcoin-native app contracts. Once beamed to the target UTXO ledger, they are standard native tokens, compatible with every wallet and DEX on that ledger from day one.",
     colorClasses: "border-orange-500/30 bg-orange-500/25",
-    accentClass: "text-orange-400",
+    accentClass: "text-orange-800 dark:text-orange-400",
   },
   {
     step: "2",
     title: "Reserve Rules as App Contracts",
     body: "The minting and redemption logic for FIRE and ICE is encoded as Charms app contracts (Rust). The contract checks: Is the reserve ratio above 4.0\u00d7 before minting ICE? Is it above 4.0\u00d7 before minting FIRE? Is the reserve zone allowing redemption? These rules cannot be bypassed - they are enforced by the ZK proof.",
     colorClasses: "border-green-500/30 bg-green-500/25",
-    accentClass: "text-green-400",
+    accentClass: "text-green-800 dark:text-green-400",
   },
   {
     step: "3",
     title: "ZK Proof as On-Chain Enforcement",
     body: "When a user wants to mint or redeem, the Charms prover generates a Groth16 proof off-chain that all reserve constraints were satisfied. This proof is embedded in the transaction spell. The UTXO ledger's Groth16 validator verifies the proof on-chain before allowing the tokens to be minted or burned.",
     colorClasses: "border-purple-500/30 bg-purple-500/25",
-    accentClass: "text-purple-400",
+    accentClass: "text-purple-800 dark:text-purple-400",
   },
   {
     step: "4",
     title: "Cross-Chain by Default",
     body: 'FIRE and ICE are created onchain as native tokens through the Charms beaming mechanism. The BTC stays on Bitcoin; the token logic runs on any UTXO ledger. This is "chain agnostic" in the Charms sense, and it\'s purely user-run software.',
     colorClasses: "border-sky-500/30 bg-sky-500/25",
-    accentClass: "text-sky-400",
+    accentClass: "text-sky-800 dark:text-sky-400",
   },
 ];
 
 export default function TechnicalImplementationPage() {
   return (
     <InteractiveGradientBackground>
-      <div className="container mx-auto pt-36 pb-24 px-4 max-w-4xl">
+      <div className="container mx-auto pt-10 pb-24 px-4 max-w-4xl">
         <div className="mb-4">
           <Link
             href="/alchemy"
-            className="inline-flex items-center gap-1.5 text-xs text-foreground/70 hover:text-foreground transition-colors mb-6"
+            className="inline-flex items-center gap-1.5 min-h-11 text-sm text-foreground/80 hover:text-foreground transition-colors mb-4"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Alchemy
@@ -123,7 +123,7 @@ export default function TechnicalImplementationPage() {
 
         {/* Hero */}
         <div className="mb-14">
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-cyan-400 mb-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-cyan-800 dark:text-cyan-400 mb-5">
             <Code2 className="h-4 w-4" />
             Powered by Charms
           </div>
@@ -155,15 +155,15 @@ export default function TechnicalImplementationPage() {
             <p className="text-foreground/80 leading-relaxed mb-4">
               A single charm is a token, NFT, or instance of arbitrary app
               state. Structurally, it is an entry in a mapping of{" "}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs font-mono text-foreground/90">
+              <code className="rounded bg-foreground/10 px-1.5 py-0.5 text-xs font-mono text-foreground/90">
                 app → data
               </code>{" "}
               living on top of a Bitcoin UTXO. Multiple charms can coexist on
               the same UTXO, creating composable strings of programmable state.
             </p>
             <p className="text-foreground/80 leading-relaxed">
-              Charms is inspired by OErdinals and Runes but goes further: it
-              adds full programmability via ZK-provable app contracts written in
+              Charms is inspired by Ordinals and Runes but goes further: it adds
+              full programmability via ZK-provable app contracts written in
               mainstream languages (Rust), and it deploys those assets natively
               on other chains under their standard token formats (CNTs, ERC-20,
               SPL) without any bridging infrastructure.
@@ -182,7 +182,7 @@ export default function TechnicalImplementationPage() {
                 key={s.label}
                 className="rounded-xl border border-foreground/15 bg-background/85 backdrop-blur-sm px-4 py-3"
               >
-                <div className="text-xs text-foreground/55 uppercase tracking-widest mb-1">
+                <div className="text-xs text-foreground/70 uppercase tracking-widest mb-1">
                   {s.label}
                 </div>
                 <div className="font-semibold text-foreground text-sm">
@@ -254,7 +254,7 @@ export default function TechnicalImplementationPage() {
             Spells - Charms Transactions
           </h2>
           <div className="space-y-4">
-            <p className="text-foreground/80 leading-relaxed text-sm">
+            <p className="text-foreground/80 leading-relaxed">
               Every Charms transaction contains a{" "}
               <strong className="text-foreground">spell</strong> -
               Charms-related metadata stored in an{" "}
@@ -268,7 +268,7 @@ export default function TechnicalImplementationPage() {
               tuple. The proof is a Groth16 ZK proof attesting to the
               correctness of the spell.
             </p>
-            <p className="text-foreground/80 leading-relaxed text-sm">
+            <p className="text-foreground/80 leading-relaxed">
               A spell is <strong className="text-foreground">correct</strong> if
               and only if: it is successfully parsed, it makes sense for the
               transaction (no more charm outputs than Bitcoin outputs), and it
@@ -305,7 +305,7 @@ app_public_inputs:
           <h2 className="text-2xl font-bold tracking-tight mb-4">
             App Contracts
           </h2>
-          <p className="text-foreground/80 leading-relaxed text-sm mb-5">
+          <p className="text-foreground/80 leading-relaxed mb-5">
             Each asset type is governed by an{" "}
             <strong className="text-foreground">app contract</strong> - a Rust
             function that defines the rules for minting, burning, and

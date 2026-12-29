@@ -118,11 +118,11 @@ const faqGroups: { title: string; items: FAQItem[] }[] = [
 export default function AlchemyFAQ() {
   return (
     <InteractiveGradientBackground>
-      <div className="container mx-auto pt-36 pb-24 px-4 max-w-3xl">
+      <div className="container mx-auto pt-10 pb-24 px-4 max-w-3xl">
         <div className="mb-4">
           <Link
             href="/alchemy"
-            className="inline-flex items-center gap-1.5 text-xs text-foreground/70 hover:text-foreground transition-colors mb-6"
+            className="inline-flex items-center gap-1.5 min-h-11 text-sm text-foreground/80 hover:text-foreground transition-colors mb-4"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Alchemy
@@ -131,7 +131,7 @@ export default function AlchemyFAQ() {
 
         {/* Hero */}
         <div className="mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-green-400 mb-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-green-800 dark:text-green-400 mb-5">
             <MessageCircleQuestion className="h-4 w-4" />
             Common Questions
           </div>
@@ -163,7 +163,7 @@ export default function AlchemyFAQ() {
                       </span>
                       <ChevronDown className="h-5 w-5 shrink-0 text-foreground/60 transition-transform group-open:rotate-180 mt-0.5" />
                     </summary>
-                    <div className="pb-5 pr-9 text-sm text-foreground/85 leading-relaxed">
+                    <div className="pb-5 pr-9 text-base text-foreground/90 leading-relaxed">
                       {item.a}
                     </div>
                   </details>

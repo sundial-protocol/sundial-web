@@ -31,7 +31,11 @@ function GuideLink(props: GuideLinkProps) {
 
 export default function GuidesPage() {
   return (
-    <MaintenanceSunset />
+    // The scene's layers are wider than the page, so clip them here.
+    <div className="relative -mt-24 h-screen overflow-hidden">
+      <h1 className="sr-only">Guides</h1>
+      <MaintenanceSunset />
+    </div>
     // <div className="flex flex-col min-h-screen pb-12">
     //   <HeroSection classes="bg-gradient-to-b from-background to-primary/20">
     //     <div className="flex flex-col space-y-4">

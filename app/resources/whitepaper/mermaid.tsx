@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import styles from "./whitepaper.module.css";
 
 export default function Mermaid({ chart }: { chart: string }) {
   const id = `mermaid-${useId().replace(/:/g, "")}`;
@@ -42,7 +43,12 @@ export default function Mermaid({ chart }: { chart: string }) {
 
   // The diagrams set their own light theme, so they sit on a white card in both modes.
   return (
-    <div className="not-prose my-6 overflow-x-auto rounded-lg border bg-white p-4">
+    <div
+      className={`not-prose my-8 rounded-lg border bg-white p-4 ${styles.scrollBox}`}
+      tabIndex={0}
+      role="group"
+      aria-label="Diagram"
+    >
       {svg ? (
         <div
           className="flex justify-center [&_svg]:h-auto"

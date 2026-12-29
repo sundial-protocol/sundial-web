@@ -80,13 +80,13 @@ export function AlchemyFeatureCard({
             className={cn("flex items-center gap-3", label ? "mb-2" : "mb-1.5")}
           >
             {label && (
-              <span className="text-xs font-mono text-foreground/50">
+              <span className="text-xs font-mono text-foreground/70">
                 {label}
               </span>
             )}
             <h3 className="font-semibold text-foreground">{title}</h3>
           </div>
-          <div className="text-sm text-foreground/80 leading-relaxed">
+          <div className="text-base text-foreground/90 leading-relaxed">
             {body}
           </div>
         </div>
@@ -114,7 +114,7 @@ export function AlchemyFeatureCard({
         </div>
       )}
       <h3 className="font-semibold text-foreground mb-1.5">{title}</h3>
-      <div className="text-sm text-foreground/80 leading-relaxed">{body}</div>
+      <div className="text-base text-foreground/90 leading-relaxed">{body}</div>
     </div>
   );
 }
